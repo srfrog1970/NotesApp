@@ -7,6 +7,10 @@ import compression from 'compression';
 import dotenv from 'dotenv';
 import { AppDataSource } from './config/database';
 import { env } from './config/env';
+import authRoutes from './routes/auth.routes';
+import notesRoutes from './routes/notes.routes';
+import { authLimiter, apiLimiter } from './middleware/rateLimiter';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
 dotenv.config();
 
@@ -48,6 +52,16 @@ app.get('/api', (_req, res) => {
     },
   });
 });
+
+// API Routes
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/notes', apiLimiter, notesRoutes);
+
+// 404 Handler (must be after all routes)
+app.use(notFoundHandler);
+
+// Error Handler (must be last)
+app.use(errorHandler);
 
 const startServer = async () => {
   try {
